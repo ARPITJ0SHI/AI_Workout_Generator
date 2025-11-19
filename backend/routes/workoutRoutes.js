@@ -13,7 +13,7 @@ router.post("/generate-workout", authMiddleware, async (req, res) => {
   try {
     const { prompt } = req.body;
 
-    
+
     const user = await User.findById(req.user._id).select("-password");
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -50,17 +50,17 @@ router.post("/generate-workout", authMiddleware, async (req, res) => {
 
     console.log("Final Prompt:", finalPrompt);
 
-    
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(finalPrompt);
     const response = await result.response.text();
-    
+
 
     let cleanedResponse = response.split('\n')
       .map(line => line.replace(/\*/g, '').trim())
       .filter(line => line.length > 0)
       .join('\n');
-    
+
     console.log("Cleaned Response:", cleanedResponse);
 
     res.json({ workout: cleanedResponse });
@@ -140,7 +140,7 @@ router.post("/log-workout", authMiddleware, async (req, res) => {
 
 router.get("/logged-workouts", authMiddleware, async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10; 
+    const limit = parseInt(req.query.limit) || 10;
     const loggedWorkouts = await LoggedWorkout.find({ user: req.user._id })
       .sort({ date: -1 })
       .limit(limit);
